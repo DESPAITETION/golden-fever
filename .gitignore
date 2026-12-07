@@ -1,0 +1,12 @@
+# Clojure / Leiningen
+/server/target/
+/server/classes/
+/server/.lein-*
+/server/pom.xml
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
