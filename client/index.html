@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171a18">
+  <title>Golden Fever — лабиринт</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Golden Fever">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>GOLDEN <b>FEVER</b></span>
+      </a>
+      <div class="connection"><span id="connection-light" class="light" aria-hidden="true"></span><span id="connection-label">Не подключено</span></div>
+    </header>
+
+    <section class="intro">
+      <div><p class="eyebrow">МУЛЬТИПЛЕЕРНАЯ ИГРА</p><h1>Золотая лихорадка</h1><p class="subhead">Исследуй лабиринт и собери больше монет, чем соперники.</p></div>
+      <div class="score-chip"><span class="coin-icon">●</span><span id="my-score">0</span><small>МОИ МОНЕТЫ</small></div>
+    </section>
+
+    <section class="game-layout" aria-label="Игровая панель">
+      <section class="panel board-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ИГРОВОЕ ПОЛЕ</p><h2>Лабиринт <span>10 × 10</span></h2></div><div class="legend"><span><i class="legend-player"></i>Вы</span><span><i class="legend-other"></i>Игрок</span><span><i class="legend-coin"></i>Монета</span><span><i class="legend-wall"></i>Стена</span></div></div>
+        <div id="board" class="board" role="grid" aria-label="Лабиринт 10 на 10"></div>
+        <div class="controls-row"><span>Перемещение</span><div class="keypad" aria-label="Клавиши управления"><button data-direction="north" aria-label="Вверх">↑</button><button data-direction="west" aria-label="Влево">←</button><button data-direction="south" aria-label="Вниз">↓</button><button data-direction="east" aria-label="Вправо">→</button></div><span class="keyboard-hint">W A S D</span></div>
+      </section>
+
+      <aside class="side-column">
+        <section class="panel join-panel"><p class="eyebrow">НАЧАТЬ ИГРУ</p><h2>Твой игрок</h2><form id="join-form" class="join-form"><label for="player-name">Имя</label><div class="join-controls"><input id="player-name" maxlength="20" autocomplete="nickname" placeholder="Например, Alex" required><button id="join-button" type="submit">Войти</button></div></form><p class="hint">После входа используй WASD или кнопки со стрелками.</p></section>
+        <section class="panel players-panel"><div class="panel-heading compact"><div><p class="eyebrow">ТАБЛИЦА</p><h2>Игроки</h2></div><span id="player-count" class="count">0</span></div><ol id="players-list" class="players-list"><li class="empty-state">Пока никого нет</li></ol></section>
+        <section class="panel command-panel"><div class="panel-heading compact"><div><p class="eyebrow">КОМАНДЫ</p><h2>Сообщения</h2></div><button id="clear-log" class="text-button" type="button">Очистить</button></div><div id="game-log" class="game-log" role="log" aria-live="polite"><p class="log-empty">Здесь появятся события игры.</p></div><form id="command-form" class="command-form"><label class="visually-hidden" for="command-input">Команда серверу</label><input id="command-input" placeholder="Например: status" autocomplete="off"><button type="submit" aria-label="Отправить команду">↗</button></form></section>
+      </aside>
+    </section>
+    <footer><span>Golden Fever</span><span>Подключение по WebSocket</span></footer>
+  </main>
+</body>
+</html>
