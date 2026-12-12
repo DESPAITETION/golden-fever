@@ -166,3 +166,72 @@ next_move(Dir) :-
     player(Me, X, Y, _),
     coin(_, _),
     astar(X, Y, [Dir | _]).
+
+main :-
+    reset_world,
+    server_host(Host),
+    server_port(Port),
+    tcp_socket(Socket),
+    tcp_connect(Socket, Host:Port),
+    tcp_open_socket(Socket, In, Out),
+    set_stream(In, encoding(utf8)),
+    set_stream(Out, encoding(utf8)),
+    format("Подключились к ~w:~w~n", [Host, Port]),
+    my_name(Me),
+    send(Out, "join ~w", [Me]),
+    load_status(In),
+    format("Карта загружена, начинаем игру~n"),
+    game_loop(In, Out),
+    close(In),
+    close(Out).
+
+send(Out, Format, Args) :-
+    format(Out, Format, Args),
+    nl(Out),
+    flush_output(Out).
+
+read_and_handle(In, Event) :-
+    read_line_to_string(In, Line),
+    (   Line == end_of_file
+    ->  Event = game_over(disconnected),
+        handle(Event)
+    ;   split_string(Line, "", " \r\t", [Clean]),
+        parse_line(Clean, Event),
+        handle(Event)
+    ).
+
+load_status(In) :-
+    read_and_handle(In, Event),
+    (   Event == end_of_status
+    ->  true
+    ;   game_over(_)
+    ->  true
+    ;   load_status(In)
+    ).
+
+game_loop(_, _) :-
+    game_over(Winner),
+    !,
+    format("Игра окончена. Победитель: ~w~n", [Winner]).
+game_loop(In, Out) :-
+    move_delay(Delay),
+    sleep(Delay),
+    read_pending(In),
+    (   game_over(_)
+    ->  true
+    ;   next_move(Dir)
+    ->  send(Out, "go ~w", [Dir])
+    ;   true
+    ),
+    game_loop(In, Out).
+
+read_pending(In) :-
+    wait_for_input([In], Ready, 0),
+    (   Ready == []
+    ->  true
+    ;   read_and_handle(In, _),
+        (   game_over(_)
+        ->  true
+        ;   read_pending(In)
+        )
+    ).
