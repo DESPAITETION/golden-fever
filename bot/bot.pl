@@ -110,3 +110,59 @@ old_coins(Name, C) :-
     player(Name, _, _, C),
     !.
 old_coins(_, 0).
+
+step(north, X, Y, X, Y1) :- Y1 is Y - 1.
+step(south, X, Y, X, Y1) :- Y1 is Y + 1.
+step(west,  X, Y, X1, Y) :- X1 is X - 1.
+step(east,  X, Y, X1, Y) :- X1 is X + 1.
+
+free_cell(X, Y) :-
+    between(0, 9, X),
+    between(0, 9, Y),
+    \+ wall(X, Y),
+    \+ other_player_at(X, Y).
+
+other_player_at(X, Y) :-
+    my_name(Me),
+    player(Other, X, Y, _),
+    Other \== Me.
+
+heuristic(X, Y, H) :-
+    findall(D,
+            ( coin(CX, CY), D is abs(X - CX) + abs(Y - CY) ),
+            Ds),
+    min_list(Ds, H).
+
+astar(SX, SY, Path) :-
+    heuristic(SX, SY, H),
+    search([H-node(SX, SY, 0, [])], [], RevPath),
+    reverse(RevPath, Path).
+
+search([], _, _) :-
+    !,
+    fail.
+search([_-node(X, Y, _, Path) | _], _, Path) :-
+    coin(X, Y),
+    !.
+search([_-node(X, Y, _, _) | Rest], Closed, Result) :-
+    memberchk(X-Y, Closed),
+    !,
+    search(Rest, Closed, Result).
+search([_-node(X, Y, G, Path) | Rest], Closed, Result) :-
+    G1 is G + 1,
+    findall(F-node(NX, NY, G1, [Dir | Path]),
+            ( step(Dir, X, Y, NX, NY),
+              free_cell(NX, NY),
+              \+ memberchk(NX-NY, Closed),
+              heuristic(NX, NY, H),
+              F is G1 + H ),
+            Children),
+    append(Rest, Children, Open),
+    keysort(Open, SortedOpen),
+    search(SortedOpen, [X-Y | Closed], Result).
+
+next_move(Dir) :-
+    my_name(Me),
+    player(Me, X, Y, _),
+    coin(_, _),
+    astar(X, Y, [Dir | _]).
