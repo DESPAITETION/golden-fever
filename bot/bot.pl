@@ -19,3 +19,94 @@ reset_world :-
     retractall(coin(_, _)),
     retractall(player(_, _, _, _)),
     retractall(game_over(_)).
+
+server_msg(wall(X, Y)) -->
+    "Wall is at ", num(X), " ", num(Y), ".".
+
+server_msg(coin(X, Y)) -->
+    "Coin is at ", num(X), " ", num(Y), ".".
+
+server_msg(end_of_status) -->
+    "End of status.".
+
+server_msg(game_over(Name)) -->
+    "Game over. Winner is ", word(Name), ".".
+
+server_msg(player(Name, X, Y, C)) -->
+    "Player ", word(Name), " is at ", num(X), " ", num(Y),
+    " with ", num(C), " coins.".
+
+server_msg(left(Name)) -->
+    "Player ", word(Name), " left.".
+
+server_msg(moved(Name, X, Y)) -->
+    word(Name), " moved to ", num(X), " ", num(Y), ".".
+
+server_msg(took(Name, X, Y)) -->
+    word(Name), " took coin at ", num(X), " ", num(Y), ".".
+
+num(N) -->
+    digits(Ds),
+    { Ds \= [], number_codes(N, Ds) }.
+
+digits([D | T]) --> digit(D), digits(T).
+digits([])      --> [].
+
+digit(D) --> [D], { code_type(D, digit) }.
+
+word(Name) -->
+    name_chars(Cs),
+    { Cs \= [], atom_codes(Name, Cs) }.
+
+name_chars([C | T]) --> name_char(C), name_chars(T).
+name_chars([])      --> [].
+
+name_char(C) --> [C], { code_type(C, alnum) }.
+name_char(0'_) --> "_".
+name_char(0'-) --> "-".
+
+parse_line(Line, Event) :-
+    string_codes(Line, Codes),
+    phrase(server_msg(Event), Codes),
+    !.
+parse_line(Line, unknown(Line)).
+
+handle(wall(X, Y)) :-
+    retractall(wall(X, Y)),
+    assertz(wall(X, Y)).
+
+handle(coin(X, Y)) :-
+    retractall(coin(X, Y)),
+    assertz(coin(X, Y)).
+
+handle(player(Name, X, Y, C)) :-
+    retractall(player(Name, _, _, _)),
+    assertz(player(Name, X, Y, C)).
+
+handle(moved(Name, X, Y)) :-
+    old_coins(Name, C),
+    retractall(player(Name, _, _, _)),
+    assertz(player(Name, X, Y, C)).
+
+handle(took(Name, X, Y)) :-
+    retractall(coin(X, Y)),
+    old_coins(Name, C),
+    C1 is C + 1,
+    retractall(player(Name, _, _, _)),
+    assertz(player(Name, X, Y, C1)).
+
+handle(left(Name)) :-
+    retractall(player(Name, _, _, _)).
+
+handle(game_over(Name)) :-
+    assertz(game_over(Name)).
+
+handle(end_of_status).
+
+handle(unknown(Line)) :-
+    format("[сервер] ~w~n", [Line]).
+
+old_coins(Name, C) :-
+    player(Name, _, _, C),
+    !.
+old_coins(_, 0).
